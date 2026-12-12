@@ -1,60 +1,58 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
-
 public class CocktailShakerSort extends Algorithm {
-    private static final int RATE = 4;
+    private int i;
+    private int beginIndex, endIndex;
+    private int newBeginIndex, newEndIndex;
+    private int direction; // 1 = forward, -1 = backward
 
-    public CocktailShakerSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = 0;
+        beginIndex = 0;
+        endIndex = array.length - 1;
+        newBeginIndex = endIndex;
+        newEndIndex = beginIndex;
+        direction = 1; // Start by moving forward
     }
 
     @Override
-    public void start() {
-        byte updateFrame = 0;
-        int beginIndex = 0;
-        int endIndex = ArraySortVisualiser.ARRAY_LENGTH - 1;
-        while (beginIndex < endIndex) {
-            int newBeginIndex = endIndex;
-            int newEndIndex = beginIndex;
-            for (int i = beginIndex; i < endIndex; i++) {
-                if (visualiser.array[i] > visualiser.array[i + 1]) {
-                    swap(i, i + 1);
-                    newEndIndex = i;
-                } else {
-                    visualiser.elementColors[i] = new Color(255, 60, 0);
-                    visualiser.elementColors[i + 1] = new Color(255, 60, 0);
-                }
-                if (beginIndex > 0) visualiser.elementColors[beginIndex - 1] = Color.GREEN;
-                if (endIndex < ArraySortVisualiser.ARRAY_LENGTH - 1) visualiser.elementColors[endIndex + 1] = Color.GREEN;
-                updateFrame++;
-                updateFrame %= RATE;
-                if (updateFrame == 0) {
-                    visualiser.update(1);
-                }
-            }
-            endIndex = newEndIndex;
-
-            for (int i = endIndex; i > beginIndex; i--) {
-                if (visualiser.array[i] < visualiser.array[i - 1]) {
-                    swap(i, i - 1);
-                    newBeginIndex = i;
-                } else {
-                    visualiser.elementColors[i] = new Color(255, 60, 0);
-                    visualiser.elementColors[i - 1] = new Color(255, 60, 0);
-                }
-                if (beginIndex > 0) visualiser.elementColors[beginIndex - 1] = Color.GREEN;
-                if (endIndex < ArraySortVisualiser.ARRAY_LENGTH - 1) visualiser.elementColors[endIndex + 1] = Color.GREEN;
-                updateFrame++;
-                updateFrame %= RATE;
-                if (updateFrame == 0) {
-                    visualiser.update(1);
-                }
-            }
-            beginIndex = newBeginIndex;
+    public int[] step() {
+        if (done) {
+            return array;
         }
-        visualiser.update(0);
+
+        if (direction == 1) {
+            if (array[i] > array[i + 1]) {
+                swap(i, i + 1);
+                newEndIndex = i;
+            }
+            i++;
+            if (i >= endIndex) {
+                endIndex = newEndIndex;
+                newEndIndex = beginIndex;
+                direction = -1; // Change direction to backward
+                i = endIndex;
+                done = beginIndex >= endIndex;
+            }
+        } else {
+            if (array[i] < array[i - 1]) {
+                swap(i, i - 1);
+                newBeginIndex = i;
+            }
+            i--;
+            if (i <= beginIndex) {
+                beginIndex = newBeginIndex;
+                newBeginIndex = endIndex;
+                direction = 1; // Change direction to forward
+                i = beginIndex;
+                done = beginIndex >= endIndex;
+            }
+        }
+
+        return array;
     }
 
     @Override

@@ -1,27 +1,37 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
-
 public class ShellSort extends Algorithm {
-    public ShellSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    private int i, j;
+    private int gap;
+
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = j = gap = array.length / 2;
     }
 
     @Override
-    public void start() {
-        for (int gap = ArraySortVisualiser.ARRAY_LENGTH / 2; gap > 0; gap /= 2) {
-            for (int i = gap; i < ArraySortVisualiser.ARRAY_LENGTH; i++) {
-                int j = i;
-                while (j >= gap && visualiser.array[j] < visualiser.array[j - gap]) {
-                    swap(j, j - gap);
-                    visualiser.elementColors[i] = Color.GREEN;
-                    j -= gap;
-                    visualiser.update(1);
-                }
+    public int[] step() {
+        if (done) {
+            return array;
+        }
+        
+        if (j >= gap && array[j] < array[j - gap]) {
+            swap(j, j - gap);
+            j -= gap;
+        }
+        if (j < gap || array[j] >= array[j - gap]) {
+            i++;
+            j = i;
+            if (i >= array.length) {
+                gap /= 2;
+                i = j = gap;
+                done = gap <= 0;
             }
         }
-        visualiser.update(0);
+
+        return array;
     }
 
     @Override

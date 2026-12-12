@@ -1,24 +1,33 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
 import java.util.Random;
 
 public class Shuffle extends Algorithm {
-    private static final int DELAY = 1;
     private Random random;
+    private int i;
 
-    public Shuffle(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    public Shuffle() {
         random = new Random();
     }
 
     @Override
-    public void start() {
-        for (int i = ArraySortVisualiser.ARRAY_LENGTH - 1; i > 0; i--) {
-            swap(i, random.nextInt(i+1));
-            visualiser.update(DELAY);
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = array.length - 1;
+    }
+
+    @Override
+    public int[] step() {
+        if (done) {
+            return array;
         }
-        visualiser.update(0);
+
+        swap(i, random.nextInt(i + 1));
+        i--;
+        done = i <= 0;
+
+        return array;
     }
 
     @Override

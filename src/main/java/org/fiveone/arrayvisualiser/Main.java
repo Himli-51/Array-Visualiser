@@ -22,12 +22,13 @@ public class Main {
         frame.setMinimumSize(new Dimension(800, 400));
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        ArraySortVisualiser visualiser = new ArraySortVisualiser(FRAME_WIDTH, FRAME_HEIGHT);
+        Visualiser visualiser = new Visualiser(FRAME_WIDTH, FRAME_HEIGHT);
         frame.add(visualiser);
         frame.setVisible(true);
         frame.pack();
 
-        Thread visualiserThread = new Thread(visualiser);
-        visualiserThread.start();
+        EventHandler eventHandler = new EventHandler(visualiser);
+        Timer timer = new Timer(16, eventHandler);
+        timer.start();
     }
 }

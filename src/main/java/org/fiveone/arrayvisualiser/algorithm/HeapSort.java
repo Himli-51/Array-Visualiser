@@ -1,54 +1,81 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-
 public class HeapSort extends Algorithm {
-    public HeapSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    private enum Phase {
+        BUILD,
+        EXTRACT,
+        SIFT
+    }
+
+    private Phase phase;
+    private int heapSize;
+    private int buildIndex;
+    private int siftRoot;
+
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        heapSize = array.length;
+        buildIndex = heapSize / 2 - 1;
+        done = heapSize <= 1;
+        if (!done) {
+            if (buildIndex >= 0) {
+                phase = Phase.BUILD;
+                siftRoot = buildIndex;
+            } else {
+                phase = Phase.EXTRACT;
+            }
+        }
     }
 
     @Override
-    public void start() {
-        int n = ArraySortVisualiser.ARRAY_LENGTH;
-    
-        // Build max heap
-        for (int i = n / 2 - 1; i >= 0; i--) {
-            heapify(visualiser.array, n, i);
+    public int[] step() {
+        if (done) {
+            return array;
         }
-    
-        // Heap sort
-        for (int i = n - 1; i > 0; i--) {
-            swap(0, i); // Move current root to end
-            visualiser.update(1);
-            heapify(visualiser.array, i, 0); // Heapify reduced heap
+
+        if (phase == Phase.EXTRACT) {
+            swap(0, heapSize - 1);
+            heapSize--;
+            if (heapSize <= 1) {
+                done = true;
+            } else {
+                siftRoot = 0;
+                phase = Phase.SIFT;
+            }
+            return array;
         }
-    
-        visualiser.update(0); // Final update after sorting
-    }
-    
-    private void heapify(int[] array, int n, int i) {
-        int largest = i; // Initialize largest as root
-        int left = 2 * i + 1; // Left child
-        int right = 2 * i + 2; // Right child
-    
-        // If left child is larger than root
-        if (left < n && array[left] > array[largest]) {
+
+        int largest = siftRoot;
+        int left = 2 * siftRoot + 1;
+        int right = left + 1;
+
+        if (left < heapSize && array[left] > array[largest]) {
             largest = left;
         }
-    
-        // If right child is larger than largest so far
-        if (right < n && array[right] > array[largest]) {
+        if (right < heapSize && array[right] > array[largest]) {
             largest = right;
         }
-    
-        // If largest is not root
-        if (largest != i) {
-            swap(i, largest); // Swap root and largest
-            visualiser.update(1);
-            heapify(array, n, largest); // Recursively heapify the affected sub-tree
+
+        if (largest != siftRoot) {
+            swap(siftRoot, largest);
+            siftRoot = largest;
+        } else if (phase == Phase.BUILD) {
+            buildIndex--;
+            if (buildIndex < 0) {
+                phase = Phase.EXTRACT;
+            } else {
+                siftRoot = buildIndex;
+            }
+        } else {
+            phase = Phase.EXTRACT;
         }
+
+        return array;
     }
 
     @Override
-    public String getName() { return "Heap Sort"; }
+    public String getName() {
+        return "Heap Sort";
+    }
 }

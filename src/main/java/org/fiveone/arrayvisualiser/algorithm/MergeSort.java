@@ -1,75 +1,99 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
+import java.util.ArrayDeque;
 
 public class MergeSort extends Algorithm {
-    public MergeSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
-    }
+    private class Frame {
+        private final int left;
+        private final int mid;
+        private final int right;
+        private int phase;
+        private int[] leftArr;
+        private int[] rightArr;
+        private int i, j, k;
 
-    @Override
-    public void start() {
-        mergeSort(visualiser.array, 0, ArraySortVisualiser.ARRAY_LENGTH - 1);
-        visualiser.update(0);
-    }
-
-    private void mergeSort(int[] array, int left, int right) {
-        if (left < right) {
-            int mid = left + (right - left) / 2;
-            mergeSort(array, left, mid);
-            mergeSort(array, mid + 1, right);
-            merge(array, left, mid, right);
+        private Frame(int left, int right) {
+            this.left = left;
+            this.right = right;
+            mid = left + (right - left) / 2;
         }
-    }
-    
-    private void merge(int[] array, int left, int mid, int right) {
-        int n1 = mid - left + 1;
-        int n2 = right - mid;
-    
-        int[] L = new int[n1];
-        int[] R = new int[n2];
-    
-        for (int i = 0; i < n1; ++i)
-            L[i] = array[left + i];
-        for (int j = 0; j < n2; ++j)
-            R[j] = array[mid + 1 + j];
-    
-        int i = 0, j = 0;
-        int k = left;
-        while (i < n1 && j < n2) {
-            if (L[i] <= R[j]) {
-                array[k] = L[i];
-                i++;
-            } else {
-                array[k] = R[j];
-                j++;
+
+        private void init() {
+            leftArr = new int[mid - left + 1];
+            rightArr = new int[right - mid];
+
+            for (int i = 0; i < leftArr.length; i++) {
+                leftArr[i] = array[left + i];
             }
-            visualiser.elementColors[k] = Color.RED;
-            visualiser.array = array;
-            visualiser.update(1);
-            k++;
+            for (int i = 0; i < rightArr.length; i++) {
+                rightArr[i] = array[mid + 1 + i];
+            }
+
+            i = j = 0;
+            k = left;
         }
-    
-        while (i < n1) {
-            array[k] = L[i];
-            visualiser.elementColors[k] = Color.RED;
-            visualiser.array = array;
-            visualiser.update(1);
-            i++;
-            k++;
-        }
-    
-        while (j < n2) {
-            array[k] = R[j];
-            visualiser.elementColors[k] = Color.RED;
-            visualiser.array = array;
-            visualiser.update(1);
-            j++;
-            k++;
+    }
+
+    private ArrayDeque<Frame> stack;
+
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        stack = new ArrayDeque<>();
+        done = array.length <= 1;
+        if (!done) {
+            stack.push(new Frame(0, array.length - 1));
         }
     }
 
     @Override
-    public String getName() { return "Merge Sort"; }
+    public int[] step() {
+        if (done) {
+            return array;
+        }
+
+        Frame frame = stack.peek();
+        if (frame.phase == 0) {
+            frame.phase = 1;
+            if (frame.left < frame.right) {
+                stack.push(new Frame(frame.left, frame.mid));
+            } else {
+                stack.pop();
+                done = stack.isEmpty();
+            }
+            return array;
+        }
+
+        if (frame.phase == 1) {
+            frame.phase = 2;
+            stack.push(new Frame(frame.mid + 1, frame.right));
+            return array;
+        }
+
+        if (frame.phase == 2) {
+            frame.init();
+            frame.phase = 3;
+            return array;
+        }
+
+        if (frame.i < frame.leftArr.length
+                && (frame.j >= frame.rightArr.length
+                    || frame.leftArr[frame.i] <= frame.rightArr[frame.j])) {
+            array[frame.k++] = frame.leftArr[frame.i++];
+        } else {
+            array[frame.k++] = frame.rightArr[frame.j++];
+        }
+
+        if (frame.k > frame.right) {
+            stack.pop();
+            done = stack.isEmpty();
+        }
+
+        return array;
+    }
+
+    @Override
+    public String getName() {
+        return "Merge Sort";
+    }
 }

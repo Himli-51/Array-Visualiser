@@ -1,25 +1,21 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
-
 public abstract class Algorithm {
-    protected ArraySortVisualiser visualiser;
+    protected int[] array;
+    protected boolean done;
 
-    public Algorithm(ArraySortVisualiser visualiser) {
-        this.visualiser = visualiser;
+    public boolean isDone() {
+        return done;
     }
 
     // Utility methods
     protected void swap(int id1, int id2) {
-        int tmp = visualiser.array[id1];
-        visualiser.array[id1] = visualiser.array[id2];
-        visualiser.array[id2] = tmp;
-
-        visualiser.elementColors[id1] = Color.RED;
-        visualiser.elementColors[id2] = Color.RED;
+        int tmp = array[id1];
+        array[id1] = array[id2];
+        array[id2] = tmp;
     }
 
-    public abstract void start();
+    public abstract void init(int[] array);
+    public abstract int[] step();
     public abstract String getName();
 }

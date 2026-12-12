@@ -1,39 +1,38 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
-
 public class BubbleSort extends Algorithm {
-    private static final int RATE = 8;
+    private int i;
+    private int endIndex;
+    private int newEndIndex;
 
-    public BubbleSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = 0;
+        endIndex = array.length - 1;
+        newEndIndex = 0;
     }
 
     @Override
-    public void start() {
-        byte updateFrame = 0;
-        int endIndex = ArraySortVisualiser.ARRAY_LENGTH - 1;
-        while (endIndex > 0) {
-            int newEndIndex = 0;
-            for (int i = 0; i < endIndex; i++) {
-                if (endIndex < ArraySortVisualiser.ARRAY_LENGTH - 1) visualiser.elementColors[endIndex + 1] = Color.GREEN;
-                if (visualiser.array[i] > visualiser.array[i + 1]) {
-                    swap(i, i + 1);
-                    newEndIndex = i;
-                } else {
-                    visualiser.elementColors[i] = new Color(255, 60, 0);
-                    visualiser.elementColors[i + 1] = new Color(255, 60, 0);
-                }
-                updateFrame++;
-                updateFrame %= RATE;
-                if (updateFrame == 0) {
-                    visualiser.update(1);
-                }
-            }
-            endIndex = newEndIndex;
+    public int[] step() {
+        if (done) {
+            return array;
         }
-        visualiser.update(0);
+
+        if (array[i] > array[i + 1]) {
+            swap(i, i + 1);
+            newEndIndex = i;
+        }
+        i++;
+        if (i >= endIndex) {
+            endIndex = newEndIndex;
+            newEndIndex = 0;
+            i = 0;
+            done = endIndex <= 0;
+        }
+
+        return array;
     }
 
     @Override

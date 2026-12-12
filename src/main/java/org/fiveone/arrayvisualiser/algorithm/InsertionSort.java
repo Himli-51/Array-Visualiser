@@ -1,32 +1,32 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
-
 public class InsertionSort extends Algorithm {
-    private static final int RATE = 4;
+    private int i, j;
 
-    public InsertionSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = j = 1;
     }
 
     @Override
-    public void start() {
-        byte updateFrame = 0;
-        for (int i = 1; i < ArraySortVisualiser.ARRAY_LENGTH; i++) {
-            int j = i;
-            while (j > 0 && visualiser.array[j] < visualiser.array[j - 1]) {
-                swap(j, j - 1);
-                visualiser.elementColors[i] = Color.GREEN;
-                j--;
-                updateFrame++;
-                updateFrame %= RATE;
-                if (updateFrame == 0) {
-                    visualiser.update(1);
-                }
-            }
+    public int[] step() {
+        if (done) {
+            return array;
         }
-        visualiser.update(0);
+
+        if (j > 0 && array[j] < array[j - 1]) {
+            swap(j, j - 1);
+            j--;
+        }
+        if (j <= 0 || array[j] >= array[j - 1]) {
+            i++;
+            j = i;
+            done = i >= array.length;
+        }
+
+        return array;
     }
 
     @Override

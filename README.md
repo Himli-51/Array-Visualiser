@@ -22,6 +22,18 @@ Available sorting algorithms:
 - Quick Sort
 - Radix Sort (Least Significant Digit)
 
+## Running
+
+The project requires Java 25. Build the runnable JAR with Maven:
+
+```sh
+mvn clean package
+java -jar target/array-visualiser-1.0-SNAPSHOT.jar
+```
+
+In Visual Studio Code, open the project root and run the `Array Visualiser` launch
+configuration. The `Maven: clean package` build task runs before launch.
+
 ## Contributing
 
 The project may be inactive, but perhaps pull requests are welcome.

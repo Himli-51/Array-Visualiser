@@ -1,62 +1,91 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
 import java.util.Arrays;
 
 public class RadixLSDSort extends Algorithm {
     private int defaultBase;
 
-    public RadixLSDSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
-        defaultBase = 4;
-    }
+    private int max, exp;
+    private int[] count, output;
+    private int i;
+    private byte state; // 0: counting, 1: outputting
+    private int base;
 
-    public RadixLSDSort(ArraySortVisualiser visualiser, int defaultBase) {
-        super(visualiser);
+    public RadixLSDSort(int defaultBase) {
+        if (defaultBase < 2) {
+            throw new IllegalArgumentException("Base must be greater than or equal to 2");
+        }
         this.defaultBase = defaultBase;
     }
 
+    public RadixLSDSort() {
+        this(4);
+    }
+
     @Override
-    public void start() {
-        int max = ArraySortVisualiser.ARRAY_LENGTH;
-        for (int exp = 1; max / exp > 0; exp *= defaultBase) {
-            countSort(visualiser.array, exp, defaultBase);
-        }
-        visualiser.update(0); // Final update after sorting
+    public void init(int[] array) {
+        init(array, defaultBase);
     }
 
-    public void start(int base) {
-        int max = ArraySortVisualiser.ARRAY_LENGTH;
-        for (int exp = 1; max / exp > 0; exp *= base) {
-            countSort(visualiser.array, exp, base);
+    public void init(int[] array, int base) {
+        if (base < 2) {
+            throw new IllegalArgumentException("Base must be greater than or equal to 2");
         }
-        visualiser.update(0); // Final update after sorting
+
+        this.array = array;
+        done = array.length <= 1;
+        max = Arrays.stream(array).max().orElse(0);
+        exp = 1;
+        count = new int[base];
+        output = new int[array.length];
+        i = 0;
+        state = 0;
+        this.base = base;
     }
 
-    private void countSort(int[] array, int exp, int base) {
-        int n = array.length;
-        int[] output = new int[n];
-        int[] count = new int[base];
-        Arrays.fill(count, 0);
-    
-        for (int i = 0; i < n; i++) {
-            count[(array[i] / exp) % base]++;
+    @Override
+    public int[] step() {
+        if (done) {
+            return array;
         }
-    
-        for (int i = 1; i < base; i++) {
-            count[i] += count[i - 1];
+
+        if (state == 0) {
+            if (i < array.length) {
+                count[(array[i] / exp) % base]++;
+                i++;
+
+                if (i >= array.length) {
+                    for (int j = 1; j < base; j++) {
+                        count[j] += count[j - 1];
+                    }
+
+                    for (int j = array.length - 1; j >= 0; j--) {
+                        output[count[(array[j] / exp) % base] - 1] = array[j];
+                        count[(array[j] / exp) % base]--;
+                    }
+
+                    i = 0;
+                    state = 1;
+                }
+            }
+        } else {
+            if (i < array.length) {
+                array[i] = output[i];
+                i++;
+                if (i >= array.length) {
+                    exp *= base;
+                    if (max / exp <= 0) {
+                        done = true;
+                    } else {
+                        Arrays.fill(count, 0);
+                        i = 0;
+                        state = 0;
+                    }
+                }
+            }
         }
-    
-        for (int i = n - 1; i >= 0; i--) {
-            output[count[(array[i] / exp) % base] - 1] = array[i];
-            count[(array[i] / exp) % base]--;
-        }
-    
-        for (int i = 0; i < n; i++) {
-            array[i] = output[i];
-            visualiser.array = array;
-            visualiser.update(1);
-        }
+
+        return array;
     }
 
     @Override

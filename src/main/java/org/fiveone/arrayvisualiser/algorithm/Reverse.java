@@ -1,18 +1,26 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-
 public class Reverse extends Algorithm {
-    public Reverse(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    private int i;
+
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = 0;
     }
 
     @Override
-    public void start() {
-        for (int i = 0; i < ArraySortVisualiser.ARRAY_LENGTH / 2; i++) {
-            swap(i, ArraySortVisualiser.ARRAY_LENGTH - 1 - i);
-            visualiser.update(1);
+    public int[] step() {
+        if (done) {
+            return array;
         }
+
+        swap(i, array.length - 1 - i);
+        i++;
+        done = i >= array.length / 2;
+
+        return array;
     }
 
     @Override

@@ -1,31 +1,34 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
-
 public class Check extends Algorithm {
-    public Check(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    private int i;
+
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = 0;
     }
 
     @Override
-    public void start() {
-        for (int i = 0; i < ArraySortVisualiser.ARRAY_LENGTH - 1; i++) {
-            if (visualiser.array[i] > visualiser.array[i + 1]) {
-                System.out.println(visualiser.sortName + ": Array is not sorted!");
-                for (int j = 0; j < ArraySortVisualiser.ARRAY_LENGTH; j++) {
-                    visualiser.elementColors[j] = Color.RED;
-                }
-                visualiser.update(500);
-                return;
-            }
-            for (int j = 0; j < ArraySortVisualiser.ARRAY_LENGTH; j++) {
-                visualiser.elementColors[j] = (j <= i + 1) ? Color.GREEN : Color.WHITE;
-            }
-            visualiser.update(1);
+    public int[] step() {
+        if (done) {
+            return array;
         }
-        visualiser.update(0);
-        System.out.println(visualiser.sortName + ": Array is sorted!");
+
+        if (array[i] > array[i + 1]) {
+            done = true;
+            System.out.println("Array is not sorted!");
+            return array;
+        }
+        i++;
+
+        if (i >= array.length - 1) {
+            done = true;
+            System.out.println("Array is sorted!");
+        }
+
+        return array;
     }
 
     @Override

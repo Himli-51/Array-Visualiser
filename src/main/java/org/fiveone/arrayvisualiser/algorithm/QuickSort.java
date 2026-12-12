@@ -1,43 +1,64 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
+import java.util.ArrayDeque;
 
-public class QuickSort extends Algorithm{
-    public QuickSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
+public class QuickSort extends Algorithm {
+    private class Frame {
+        private int low, high;
+        private int pivot;
+        private int pivotIdx;
+        private int i, j;
+
+        private Frame(int low, int high) {
+            this.low = low;
+            this.high = high;
+
+            pivot = array[high];
+            i = low - 1;
+            j = low;
+        }
+    }
+
+    private ArrayDeque<Frame> stack;
+
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        stack = new ArrayDeque<Frame>();
+        done = array.length <= 1;
+        if (!done) {
+            stack.push(new Frame(0, array.length - 1));
+        }
     }
 
     @Override
-    public void start() {
-        quickSort(visualiser.array, 0, ArraySortVisualiser.ARRAY_LENGTH - 1);
-        visualiser.update(0); // Final update after sorting
-    }
+    public int[] step() {
+        if (done) {
+            return array;
+        }
 
-    private void quickSort(int[] array, int low, int high) {
-        if (low < high) {
-            int pi = partition(array, low, high);
-            quickSort(array, low, pi - 1);
-            quickSort(array, pi + 1, high);
-        }
-    }
-    
-    private int partition(int[] array, int low, int high) {
-        int pivot = array[high];
-        int i = (low - 1);
-        for (int j = low; j < high; j++) {
-            if (array[j] < pivot) {
-                i++;
-                swap(i, j); // Swap elements and color them red
-                visualiser.update(1);
-            } else {
-                visualiser.elementColors[j] = new Color(255, 60, 0); // Color for comparison
-                visualiser.update(1);
+        Frame frame = stack.peek();
+
+        if (frame.j < frame.high) {
+            if (array[frame.j] < frame.pivot) {
+                frame.i++;
+                swap(frame.i, frame.j);
             }
+            frame.j++;
+        } else {
+            swap(frame.i + 1, frame.high);
+            frame.pivotIdx = frame.i + 1;
+            stack.pop();
+            if (frame.pivotIdx + 1 <= frame.high) {
+                stack.push(new Frame(frame.pivotIdx + 1, frame.high));
+            }
+            if (frame.low <= frame.pivotIdx - 1) {
+                stack.push(new Frame(frame.low, frame.pivotIdx - 1));
+            }
+            done = stack.isEmpty();
         }
-        swap(i + 1, high); // Swap pivot to its correct position
-        visualiser.update(1);
-        return i + 1;
+
+        return array;
     }
 
     @Override

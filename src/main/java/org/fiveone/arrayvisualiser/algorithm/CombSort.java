@@ -1,42 +1,47 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
-import org.fiveone.arrayvisualiser.ArraySortVisualiser;
-import java.awt.Color;
-
 public class CombSort extends Algorithm {
-    private static final int RATE = 2;
-    public CombSort(ArraySortVisualiser visualiser) {
-        super(visualiser);
+    private int i;
+    private int gap;
+    private boolean sorted;
+
+    @Override
+    public void init(int[] array) {
+        this.array = array;
+        done = array.length <= 1;
+        i = 0;
+        gap = (int)(array.length / 1.3f);
+        sorted = false;
     }
 
     @Override
-    public void start() {
-        byte updateFrame = 0;
-        boolean sorted = false;
-        for (int gap = (int)(ArraySortVisualiser.ARRAY_LENGTH / 1.3); !sorted; gap /= 1.3) {
+    public int[] step() {
+        if (done) {
+            return array;
+        }
+
+        if (array[i] > array[i + gap]) {
+            swap(i, i + gap);
+            sorted = false;
+        }
+        i++;
+        if (i + gap >= array.length) {
+            if (sorted) {
+                done = true;
+                return array;
+            }
+
+            gap = (int)(gap / 1.3f);
             if (gap <= 1) {
                 gap = 1;
                 sorted = true;
-            } else if (gap == 9 || gap == 11) {
+            } else if (gap == 9 || gap == 10) {
                 gap = 11;
             }
-
-            for (int i = 0; i + gap < ArraySortVisualiser.ARRAY_LENGTH; i++) {
-                if (visualiser.array[i] > visualiser.array[i + gap]) {
-                    swap(i, i + gap);
-                    sorted = false;
-                } else {
-                    visualiser.elementColors[i] = new Color(255, 60, 0);
-                    visualiser.elementColors[i+ gap] = new Color(255, 60, 0);
-                }
-                updateFrame++;
-                updateFrame %= RATE;
-                if (updateFrame == 0) {
-                    visualiser.update(1);
-                }
-            }
+            i = 0;
         }
-        visualiser.update(0);
+
+        return array;
     }
 
     @Override
