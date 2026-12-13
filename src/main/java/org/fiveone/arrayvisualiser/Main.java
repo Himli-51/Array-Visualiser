@@ -28,7 +28,7 @@ public class Main {
         frame.pack();
 
         EventHandler eventHandler = new EventHandler(visualiser);
-        Timer timer = new Timer(16, eventHandler);
+        Timer timer = new Timer(EventHandler.EVENT_INTERVAL_MS, eventHandler);
         timer.start();
     }
 }
