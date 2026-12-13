@@ -1,5 +1,7 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
+import org.fiveone.arrayvisualiser.model.AlgorithmFrame.HighlightRole;
+
 public class CocktailShakerSort extends Algorithm {
     private int i;
     private int beginIndex, endIndex;
@@ -16,18 +18,27 @@ public class CocktailShakerSort extends Algorithm {
         newBeginIndex = endIndex;
         newEndIndex = beginIndex;
         direction = 1; // Start by moving forward
+        highlights.clear();
     }
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
 
         if (direction == 1) {
-            if (array[i] > array[i + 1]) {
+            if (more(i, i + 1)) {
                 swap(i, i + 1);
                 newEndIndex = i;
+            }
+            if (beginIndex > 0) {
+                highlights.put(beginIndex - 1, HighlightRole.DONE);
+            }
+            if (endIndex < array.length - 1) {
+                highlights.put(endIndex + 1, HighlightRole.DONE);
             }
             i++;
             if (i >= endIndex) {
@@ -38,9 +49,15 @@ public class CocktailShakerSort extends Algorithm {
                 done = beginIndex >= endIndex;
             }
         } else {
-            if (array[i] < array[i - 1]) {
+            if (less(i, i - 1)) {
                 swap(i, i - 1);
                 newBeginIndex = i;
+            }
+            if (beginIndex > 0) {
+                highlights.put(beginIndex - 1, HighlightRole.DONE);
+            }
+            if (endIndex < array.length - 1) {
+                highlights.put(endIndex + 1, HighlightRole.DONE);
             }
             i--;
             if (i <= beginIndex) {

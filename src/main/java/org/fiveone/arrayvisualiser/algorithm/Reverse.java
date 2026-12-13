@@ -8,10 +8,13 @@ public class Reverse extends Algorithm {
         this.array = array;
         done = array.length <= 1;
         i = 0;
+        highlights.clear();
     }
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }

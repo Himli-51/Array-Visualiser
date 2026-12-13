@@ -1,5 +1,7 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
+import org.fiveone.arrayvisualiser.model.AlgorithmFrame.HighlightRole;
+
 public class SelectionSort extends Algorithm {
     private int i, j;
     private int smallest;
@@ -14,14 +16,19 @@ public class SelectionSort extends Algorithm {
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
 
-        if (array[j] < array[smallest]) {
+        if (less(j, smallest)) {
             smallest = j;
         }
         j++;
+        if (i > 0) {
+            highlights.put(i - 1, HighlightRole.DONE);
+        }
         if (j >= array.length) {
             swap(smallest, i);
             i++;

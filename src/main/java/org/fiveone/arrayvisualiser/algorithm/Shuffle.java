@@ -15,14 +15,17 @@ public class Shuffle extends Algorithm {
         this.array = array;
         done = array.length <= 1;
         i = array.length - 1;
+        highlights.clear();
     }
 
     @Override
     public int[] step() {
         if (done) {
+            highlights.clear();
             return array;
         }
 
+        highlights.clear();
         swap(i, random.nextInt(i + 1));
         i--;
         done = i <= 0;
@@ -31,5 +34,7 @@ public class Shuffle extends Algorithm {
     }
 
     @Override
-    public String getName() { return "Shuffle"; }
+    public String getName() {
+        return "Shuffle";
+    }
 }

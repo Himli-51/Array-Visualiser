@@ -34,6 +34,7 @@ public class RadixLSDSort extends Algorithm {
 
         this.array = array;
         done = array.length <= 1;
+        highlights.clear();
         max = Arrays.stream(array).max().orElse(0);
         exp = 1;
         count = new int[base];
@@ -45,13 +46,15 @@ public class RadixLSDSort extends Algorithm {
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
 
         if (state == 0) {
             if (i < array.length) {
-                count[(array[i] / exp) % base]++;
+                count[(read(i) / exp) % base]++;
                 i++;
 
                 if (i >= array.length) {
@@ -70,7 +73,7 @@ public class RadixLSDSort extends Algorithm {
             }
         } else {
             if (i < array.length) {
-                array[i] = output[i];
+                write(i, output[i]);
                 i++;
                 if (i >= array.length) {
                     exp *= base;
@@ -89,5 +92,7 @@ public class RadixLSDSort extends Algorithm {
     }
 
     @Override
-    public String getName() { return "Radix Sort (Least Significant Digit)";}
+    public String getName() {
+        return "Radix Sort (Least Significant Digit)";
+    }
 }

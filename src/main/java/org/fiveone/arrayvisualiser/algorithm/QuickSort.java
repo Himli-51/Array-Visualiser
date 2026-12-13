@@ -6,14 +6,12 @@ public class QuickSort extends Algorithm {
     private class Frame {
         private int low, high;
         private int pivot;
-        private int pivotIdx;
         private int i, j;
 
         private Frame(int low, int high) {
             this.low = low;
             this.high = high;
 
-            pivot = array[high];
             i = low - 1;
             j = low;
         }
@@ -26,6 +24,7 @@ public class QuickSort extends Algorithm {
         this.array = array;
         stack = new ArrayDeque<Frame>();
         done = array.length <= 1;
+        highlights.clear();
         if (!done) {
             stack.push(new Frame(0, array.length - 1));
         }
@@ -33,6 +32,8 @@ public class QuickSort extends Algorithm {
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
@@ -40,20 +41,20 @@ public class QuickSort extends Algorithm {
         Frame frame = stack.peek();
 
         if (frame.j < frame.high) {
-            if (array[frame.j] < frame.pivot) {
+            if (less(frame.j, frame.high)) {
                 frame.i++;
                 swap(frame.i, frame.j);
             }
             frame.j++;
         } else {
             swap(frame.i + 1, frame.high);
-            frame.pivotIdx = frame.i + 1;
+            frame.pivot = frame.i + 1;
             stack.pop();
-            if (frame.pivotIdx + 1 <= frame.high) {
-                stack.push(new Frame(frame.pivotIdx + 1, frame.high));
+            if (frame.pivot + 1 <= frame.high) {
+                stack.push(new Frame(frame.pivot + 1, frame.high));
             }
-            if (frame.low <= frame.pivotIdx - 1) {
-                stack.push(new Frame(frame.low, frame.pivotIdx - 1));
+            if (frame.low <= frame.pivot - 1) {
+                stack.push(new Frame(frame.low, frame.pivot - 1));
             }
             done = stack.isEmpty();
         }
@@ -62,5 +63,7 @@ public class QuickSort extends Algorithm {
     }
 
     @Override
-    public String getName() { return  "Quick Sort"; }
+    public String getName() {
+        return  "Quick Sort";
+    }
 }

@@ -8,20 +8,21 @@ public class GnomeSort extends Algorithm {
         this.array = array;
         done = array.length <= 1;
         i = 0;
+        highlights.clear();
     }
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
 
-        if (array[i] >  array[i + 1]) {
+        if (more(i, i + 1)) {
             swap(i, i + 1);
             i += (i > 0) ? -1 : 1;
         } else {
-            // visualiser.elementColors[i] = new Color(255, 60, 0);
-            // visualiser.elementColors[i + 1] = new Color(255, 60, 0);
             i++;
         }
         done = i >= array.length - 1;

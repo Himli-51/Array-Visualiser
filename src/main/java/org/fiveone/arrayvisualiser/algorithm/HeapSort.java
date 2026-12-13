@@ -18,6 +18,7 @@ public class HeapSort extends Algorithm {
         heapSize = array.length;
         buildIndex = heapSize / 2 - 1;
         done = heapSize <= 1;
+        highlights.clear();
         if (!done) {
             if (buildIndex >= 0) {
                 phase = Phase.BUILD;
@@ -30,6 +31,8 @@ public class HeapSort extends Algorithm {
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
@@ -50,10 +53,10 @@ public class HeapSort extends Algorithm {
         int left = 2 * siftRoot + 1;
         int right = left + 1;
 
-        if (left < heapSize && array[left] > array[largest]) {
+        if (left < heapSize && more(left, largest)) {
             largest = left;
         }
-        if (right < heapSize && array[right] > array[largest]) {
+        if (right < heapSize && more(right, largest)) {
             largest = right;
         }
 

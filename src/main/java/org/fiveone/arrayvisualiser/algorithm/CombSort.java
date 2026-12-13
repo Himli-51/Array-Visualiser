@@ -12,15 +12,18 @@ public class CombSort extends Algorithm {
         i = 0;
         gap = (int)(array.length / 1.3f);
         sorted = false;
+        highlights.clear();
     }
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
 
-        if (array[i] > array[i + gap]) {
+        if (more(i, i + gap)) {
             swap(i, i + gap);
             sorted = false;
         }

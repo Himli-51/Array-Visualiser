@@ -1,5 +1,7 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
+import org.fiveone.arrayvisualiser.model.AlgorithmFrame.HighlightRole;
+
 import java.util.ArrayDeque;
 
 public class MergeSort extends Algorithm {
@@ -8,9 +10,7 @@ public class MergeSort extends Algorithm {
         private final int mid;
         private final int right;
         private int phase;
-        private int[] leftArr;
-        private int[] rightArr;
-        private int i, j, k;
+        private int i, j, k, copy;
 
         private Frame(int left, int right) {
             this.left = left;
@@ -19,28 +19,22 @@ public class MergeSort extends Algorithm {
         }
 
         private void init() {
-            leftArr = new int[mid - left + 1];
-            rightArr = new int[right - mid];
-
-            for (int i = 0; i < leftArr.length; i++) {
-                leftArr[i] = array[left + i];
-            }
-            for (int i = 0; i < rightArr.length; i++) {
-                rightArr[i] = array[mid + 1 + i];
-            }
-
-            i = j = 0;
+            i = left;
+            j = mid + 1;
             k = left;
         }
     }
 
     private ArrayDeque<Frame> stack;
+    private int[] auxiliary;
 
     @Override
     public void init(int[] array) {
         this.array = array;
+        auxiliary = new int[array.length];
         stack = new ArrayDeque<>();
         done = array.length <= 1;
+        highlights.clear();
         if (!done) {
             stack.push(new Frame(0, array.length - 1));
         }
@@ -48,6 +42,8 @@ public class MergeSort extends Algorithm {
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
@@ -61,32 +57,49 @@ public class MergeSort extends Algorithm {
                 stack.pop();
                 done = stack.isEmpty();
             }
-            return array;
+            return step();
         }
 
         if (frame.phase == 1) {
             frame.phase = 2;
             stack.push(new Frame(frame.mid + 1, frame.right));
-            return array;
+            return step();
         }
 
         if (frame.phase == 2) {
             frame.init();
             frame.phase = 3;
+        }
+
+        if (frame.phase == 3) {
+            if (frame.i <= frame.mid
+                    && (frame.j > frame.right || array[frame.i] <= array[frame.j])) {
+                if (frame.j <= frame.right) {
+                    highlights.put(frame.j, HighlightRole.READ);
+                }
+                auxiliary[frame.k++] = read(frame.i++);
+            } else {
+                if (frame.i <= frame.mid) {
+                    highlights.put(frame.i, HighlightRole.READ);
+                }
+                auxiliary[frame.k++] = read(frame.j++);
+            }
+
+            if (frame.k > frame.right) {
+                frame.phase = 4;
+                frame.copy = frame.left;
+            }
             return array;
         }
 
-        if (frame.i < frame.leftArr.length
-                && (frame.j >= frame.rightArr.length
-                    || frame.leftArr[frame.i] <= frame.rightArr[frame.j])) {
-            array[frame.k++] = frame.leftArr[frame.i++];
-        } else {
-            array[frame.k++] = frame.rightArr[frame.j++];
-        }
+        write(frame.copy, auxiliary[frame.copy]);
+        frame.copy++;
 
-        if (frame.k > frame.right) {
+        if (frame.copy > frame.right) {
             stack.pop();
             done = stack.isEmpty();
+        } else {
+            return array;
         }
 
         return array;

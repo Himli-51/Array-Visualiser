@@ -1,11 +1,13 @@
 package org.fiveone.arrayvisualiser;
 
+import org.fiveone.arrayvisualiser.model.AlgorithmFrame;
+import org.fiveone.arrayvisualiser.model.AlgorithmFrame.HighlightRole;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class Visualiser extends JPanel {
-    private int[] array;
-    // public Color[] elementColors; // Element colours will be unused for testing purposes
+    private AlgorithmFrame frame;
     private String sortName;
 
     private int panelWidth;
@@ -17,18 +19,28 @@ public class Visualiser extends JPanel {
     }
 
     private void drawArray(Graphics g) {
-        if (array == null || array.length == 0) {
+        if (frame == null || frame.size() == 0) {
             return; // Nothing to draw
         }
 
-        int rectWidth = panelWidth / array.length; // Calculate the width of each rectangle
-        int remainingPixels = panelWidth - (rectWidth * array.length); // Calculate remaining pixels
-        int extraPixelsPerRect = remainingPixels / array.length; // Distribute remaining pixels evenly among rectangles
-        int extraPixelsLeft = remainingPixels % array.length; // Calculate remaining pixels after even distribution
+        int rectWidth = panelWidth / frame.size(); // Calculate the width of each rectangle
+        int remainingPixels = panelWidth - (rectWidth * frame.size()); // Calculate remaining pixels
+        int extraPixelsPerRect = remainingPixels / frame.size(); // Distribute remaining pixels evenly among rectangles
+        int extraPixelsLeft = remainingPixels % frame.size(); // Calculate remaining pixels after even distribution
 
-        for(int i = 0; i < array.length; i++) {
-            // g.setColor(elementColors[i]);
-            int rectHeight = (int) ((double) array[i] / array.length * panelHeight);
+        for(int i = 0; i < frame.size(); i++) {
+            HighlightRole role = frame.highlights().get(i);
+            if (role == HighlightRole.READ) {
+                g.setColor(Color.ORANGE);
+            } else if (role == HighlightRole.WRITE) {
+                g.setColor(Color.RED);
+            } else if (role == HighlightRole.DONE) {
+                g.setColor(Color.GREEN);
+            } else {
+                g.setColor(Color.WHITE);
+            }
+
+            int rectHeight = (int) ((double) frame.valueAt(i) / frame.size() * panelHeight);
             int rectY = panelHeight - rectHeight; // Invert the y-coordinate
             int rectX = i * rectWidth + extraPixelsPerRect * i; // Adjust x-coordinate to include gap and extra pixels
             if (i < extraPixelsLeft) {
@@ -40,17 +52,16 @@ public class Visualiser extends JPanel {
         }
     }
 
-    public void update(int[] array, String sortName) {
+    public void update(AlgorithmFrame frame, String sortName) {
         panelWidth = getWidth();
         panelHeight = getHeight();
-        this.array = array;
+        this.frame = frame;
         this.sortName = sortName;
         repaint();
     }
 
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
-        g.setColor(Color.WHITE);
         drawArray(g);
 
         if (sortName == null) {

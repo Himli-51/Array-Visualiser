@@ -1,32 +1,31 @@
 package org.fiveone.arrayvisualiser;
 
 import org.fiveone.arrayvisualiser.algorithm.*;
+import org.fiveone.arrayvisualiser.model.AlgorithmFrame;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Map;
 
 public class EventHandler implements ActionListener {
     private static final int ARRAY_LENGTH = 128;
-    private int[] array;
+    private AlgorithmFrame frame;
     private String sortName;
 
     private Visualiser visualiser;
 
-    private ArrayList<Algorithm> algorithms;
-    private Shuffle shuffle;
-    private Check check;
-    private byte sortIndex;
+    private final ArrayList<Algorithm> algorithms = new ArrayList<Algorithm>(20);
+    private final Shuffle shuffle = new Shuffle();
+    private final Check check = new Check();
+    private byte sortIndex = 0;
     private byte state; // 0 = idle, 1 = shuffling, 2 = sorting, 3 = checking
 
     public EventHandler(Visualiser visualiser) {
         this.visualiser = visualiser;
-        shuffle = new Shuffle();
-        check = new Check();
-        algorithms = new ArrayList<Algorithm>(20);
+        algorithms.add(new QuickSort());
         algorithms.add(new MergeSort());
         algorithms.add(new HeapSort());
-        algorithms.add(new QuickSort());
         algorithms.add(new RadixLSDSort(4));
         algorithms.add(new ShellSort());
         algorithms.add(new InsertionSort());
@@ -36,10 +35,9 @@ public class EventHandler implements ActionListener {
         algorithms.add(new SelectionSort());
         algorithms.add(new GnomeSort());
 
-        sortIndex = 0;
         state = 0;
 
-        array = createArray(ARRAY_LENGTH);
+        frame = new AlgorithmFrame(createArray(ARRAY_LENGTH), Map.of());
     }
 
     private int[] createArray(int length) {
@@ -55,27 +53,28 @@ public class EventHandler implements ActionListener {
         switch (state) {
             case 0:
                 state = 1;
-                shuffle.init(array);
+                shuffle.init(frame.values());
+                frame = frame.withoutHighlights();
                 sortName = "Shuffling";
                 break;
             case 1:
-                shuffle.step();
+                frame = shuffle.stepFrame();
                 if (shuffle.isDone()) {
                     state = 2;
-                    algorithms.get(sortIndex).init(array);
+                    algorithms.get(sortIndex).init(frame.values());
                     sortName = algorithms.get(sortIndex).getName();
                 }
                 break;
             case 2:
-                algorithms.get(sortIndex).step();
+                frame = algorithms.get(sortIndex).stepFrame();
                 if (algorithms.get(sortIndex).isDone()) {
                     state = 3;
-                    check.init(array);
+                    check.init(frame.values());
                     sortName = "Checking";
                 }
                 break;
             case 3:
-                check.step();
+                frame = check.stepFrame();
                 if (check.isDone()) {
                     state = 0;
                     sortIndex++;
@@ -84,7 +83,7 @@ public class EventHandler implements ActionListener {
                 }
         }
 
-        visualiser.update(array, sortName);
+        visualiser.update(frame, sortName);
     }
     
 }
