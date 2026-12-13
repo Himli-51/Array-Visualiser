@@ -15,6 +15,7 @@ public class EventHandler implements ActionListener {
     private static final int CYCLE_DELAY_MS = 1000;
 
     private AlgorithmFrame frame;
+    private String display;
     private String sortName;
 
     private Visualiser visualiser;
@@ -28,8 +29,6 @@ public class EventHandler implements ActionListener {
     private int delayTicks;
     private double stepAccumulator;
     private int stepTotal;
-    private long algorithmStartNanos;
-    private boolean algorithmTimerStarted;
 
     public EventHandler(Visualiser visualiser) {
         this.visualiser = visualiser;
@@ -83,24 +82,20 @@ public class EventHandler implements ActionListener {
                 break;
             case 1:
                 stepTotal = 0;
-                sortName = "Shuffling";
+                sortName = algorithms.get(sortIndex).getName();
+                display = sortName + ": Shuffling";
                 frame = shuffle.stepFrame();
                 if (shuffle.isDone()) {
                     state = 2;
                     frame = shuffle.stepFrame();
                     algorithms.get(sortIndex).init(frame.values());
                     stepAccumulator = 0;
-                    algorithmTimerStarted = false;
                     delay(PHASE_DELAY_MS);
                 }
                 break;
             case 2:
                 Algorithm algorithm = algorithms.get(sortIndex);
-                if (!algorithmTimerStarted) {
-                    algorithmStartNanos = System.nanoTime();
-                    algorithmTimerStarted = true;
-                }
-                sortName = algorithm.getName();
+                display = sortName;
                 stepAccumulator += algorithmRates.get(sortIndex);
                 while (stepAccumulator >= 1 && !algorithm.isDone()) {
                     frame = algorithm.stepFrame();
@@ -109,28 +104,29 @@ public class EventHandler implements ActionListener {
                 }
                 if (algorithm.isDone()) {
                     state = 3;
-                    long elapsedNanos = System.nanoTime() - algorithmStartNanos;
-                    System.out.printf("%s took %.3f ms (%s steps)%n",
-                            algorithm.getName(), elapsedNanos / 1_000_000.0, stepTotal);
-                    algorithmTimerStarted = false;
                     frame = algorithm.stepFrame();
                     check.init(frame.values());
                     stepAccumulator = 0;
                 }
                 break;
             case 3:
-                sortName = "Checking";
+                display = sortName + ": Checking";
                 frame = check.stepFrame();
                 if (check.isDone()) {
                     state = 0;
                     frame = check.stepFrame();
+                    if (check.verified) {
+                        System.out.println(sortName + " finished in " + stepTotal + " steps");
+                    } else {
+                        System.err.println(sortName + " failed in " + stepTotal + " steps");
+                    }
                     sortIndex++;
                     sortIndex %= algorithms.size();
-                    sortName = "Done";
+                    display = sortName + ": Done";
                 }
         }
 
-        visualiser.update(frame, sortName, stepTotal);
+        visualiser.update(frame, display, stepTotal);
     }
 
     private void delay(int milliseconds) {

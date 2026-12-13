@@ -3,12 +3,14 @@ package org.fiveone.arrayvisualiser.algorithm;
 import org.fiveone.arrayvisualiser.model.AlgorithmFrame.HighlightRole;
 
 public class Check extends Algorithm {
+    public boolean verified;
     private int i;
 
     @Override
     public void init(int[] array) {
         this.array = array;
         done = array.length <= 1;
+        verified = false;
         i = 0;
         highlights.clear();
     }
@@ -22,7 +24,6 @@ public class Check extends Algorithm {
 
         if (more(i, i + 1)) {
             done = true;
-            System.out.println("Array is not sorted!");
             return array;
         }
         if (i > 0) {
@@ -33,8 +34,7 @@ public class Check extends Algorithm {
         if (i >= array.length - 1) {
             highlights.put(i - 1, HighlightRole.DONE);
             highlights.put(i, HighlightRole.DONE);
-            done = true;
-            System.out.println("Array is sorted!");
+            verified = done = true;
         }
 
         return array;
