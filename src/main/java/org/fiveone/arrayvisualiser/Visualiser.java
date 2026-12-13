@@ -9,6 +9,7 @@ import java.awt.*;
 public class Visualiser extends JPanel {
     private AlgorithmFrame frame;
     private String sortName;
+    private int stepTotal;
 
     private int panelWidth;
     private int panelHeight;
@@ -52,11 +53,12 @@ public class Visualiser extends JPanel {
         }
     }
 
-    public void update(AlgorithmFrame frame, String sortName) {
+    public void update(AlgorithmFrame frame, String sortName, int stepTotal) {
         panelWidth = getWidth();
         panelHeight = getHeight();
         this.frame = frame;
         this.sortName = sortName;
+        this.stepTotal = stepTotal;
         repaint();
     }
 
@@ -70,5 +72,6 @@ public class Visualiser extends JPanel {
         g.setColor(Color.CYAN);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 16));
         g.drawString(sortName, 10, 20);
+        g.drawString(stepTotal + " steps", 10, 40);
     }
 }

@@ -20,29 +20,42 @@ public class EventHandler implements ActionListener {
     private Visualiser visualiser;
 
     private final ArrayList<Algorithm> algorithms = new ArrayList<Algorithm>(20);
+    private final ArrayList<Double> algorithmRates = new ArrayList<Double>(20);
     private final Shuffle shuffle = new Shuffle();
     private final Check check = new Check();
     private byte sortIndex = 0;
     private byte state; // 0 = idle, 1 = shuffling, 2 = sorting, 3 = checking
     private int delayTicks;
+    private double stepAccumulator;
+    private int stepTotal;
+    private long algorithmStartNanos;
+    private boolean algorithmTimerStarted;
 
     public EventHandler(Visualiser visualiser) {
         this.visualiser = visualiser;
-        algorithms.add(new QuickSort());
-        algorithms.add(new MergeSort());
-        algorithms.add(new HeapSort());
-        algorithms.add(new RadixLSDSort(4));
-        algorithms.add(new ShellSort());
-        algorithms.add(new InsertionSort());
-        algorithms.add(new CombSort());
-        algorithms.add(new CocktailShakerSort());
-        algorithms.add(new BubbleSort());
-        algorithms.add(new SelectionSort());
-        algorithms.add(new GnomeSort());
+        addAlgorithm(new QuickSort(), 1.6);
+        addAlgorithm(new MergeSort(), 2.7);
+        addAlgorithm(new HeapSort(), 1.5);
+        addAlgorithm(new RadixLSDSort(4), 1.6);
+        addAlgorithm(new ShellSort(), 1.8);
+        addAlgorithm(new InsertionSort(), 6.4);
+        addAlgorithm(new CombSort(), 2.7);
+        addAlgorithm(new CocktailShakerSort(), 7.0);
+        addAlgorithm(new BubbleSort(), 11.0);
+        addAlgorithm(new SelectionSort(), 11.0);
+        addAlgorithm(new GnomeSort(), 11.0);
 
         state = 0;
 
         frame = new AlgorithmFrame(createArray(ARRAY_LENGTH), Map.of());
+    }
+
+    private void addAlgorithm(Algorithm algorithm, double rate) {
+        if (!Double.isFinite(rate) || rate <= 0) {
+            throw new IllegalArgumentException("Algorithm rate must be a positive finite number");
+        }
+        algorithms.add(algorithm);
+        algorithmRates.add(rate);
     }
 
     private int[] createArray(int length) {
@@ -68,22 +81,40 @@ public class EventHandler implements ActionListener {
                 delay(CYCLE_DELAY_MS);
                 break;
             case 1:
+                stepTotal = 0;
                 sortName = "Shuffling";
                 frame = shuffle.stepFrame();
                 if (shuffle.isDone()) {
                     state = 2;
                     frame = shuffle.stepFrame();
                     algorithms.get(sortIndex).init(frame.values());
+                    stepAccumulator = 0;
+                    algorithmTimerStarted = false;
                     delay(PHASE_DELAY_MS);
                 }
                 break;
             case 2:
-                sortName = algorithms.get(sortIndex).getName();
-                frame = algorithms.get(sortIndex).stepFrame();
-                if (algorithms.get(sortIndex).isDone()) {
+                Algorithm algorithm = algorithms.get(sortIndex);
+                if (!algorithmTimerStarted) {
+                    algorithmStartNanos = System.nanoTime();
+                    algorithmTimerStarted = true;
+                }
+                sortName = algorithm.getName();
+                stepAccumulator += algorithmRates.get(sortIndex);
+                while (stepAccumulator >= 1 && !algorithm.isDone()) {
+                    frame = algorithm.stepFrame();
+                    stepTotal++;
+                    stepAccumulator--;
+                }
+                if (algorithm.isDone()) {
                     state = 3;
-                    frame = algorithms.get(sortIndex).stepFrame();
+                    long elapsedNanos = System.nanoTime() - algorithmStartNanos;
+                    System.out.printf("%s took %.3f ms (%s steps)%n",
+                            algorithm.getName(), elapsedNanos / 1_000_000.0, stepTotal);
+                    algorithmTimerStarted = false;
+                    frame = algorithm.stepFrame();
                     check.init(frame.values());
+                    stepAccumulator = 0;
                 }
                 break;
             case 3:
@@ -98,7 +129,7 @@ public class EventHandler implements ActionListener {
                 }
         }
 
-        visualiser.update(frame, sortName);
+        visualiser.update(frame, sortName, stepTotal);
     }
 
     private void delay(int milliseconds) {
