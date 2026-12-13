@@ -39,6 +39,7 @@ public class EventHandler implements ActionListener {
         addAlgorithm(new RadixLSDSort(4), 1.6);
         addAlgorithm(new ShellSort(), 1.8);
         addAlgorithm(new InsertionSort(), 6.4);
+        addAlgorithm(new OddEvenSort(), 0.2);
         addAlgorithm(new CombSort(), 2.7);
         addAlgorithm(new CocktailShakerSort(), 7.0);
         addAlgorithm(new BubbleSort(), 11.0);
