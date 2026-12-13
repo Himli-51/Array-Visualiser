@@ -1,6 +1,7 @@
 package org.fiveone.arrayvisualiser.algorithm;
 
 public class OddEvenSort extends Algorithm {
+    private int i;
     private int state;
     private boolean sorted;
 
@@ -8,6 +9,7 @@ public class OddEvenSort extends Algorithm {
     public void init(int[] array) {
         this.array = array.clone();
         done = array.length <= 1;
+        i = 1;
         state = 1;
         sorted = true;
         highlights.clear();
@@ -15,23 +17,26 @@ public class OddEvenSort extends Algorithm {
 
     @Override
     public int[] step() {
+        highlights.clear();
+
         if (done) {
             return array;
         }
 
-        for (int i = state; i < array.length - 1; i += 2) {
-            if (more(i, i + 1)) {
-                swap(i, i + 1);
-                sorted = false;
+        if (more(i, i + 1)) {
+            swap(i, i + 1);
+            sorted = false;
+        }
+        i += 2;
+        if (i >= array.length - 1) {
+            state ^= 1;
+            i = state;
+            if (state == 1) {
+                done = sorted;
+                sorted = true;
             }
         }
-        state ^= 1;
-        if (state == 1) {
-            done = sorted;
-            sorted = true;
-        }
 
-        highlights.clear();
         return array;
     }
 

@@ -33,18 +33,18 @@ public class EventHandler implements ActionListener {
 
     public EventHandler(Visualiser visualiser) {
         this.visualiser = visualiser;
-        addAlgorithm(new QuickSort(), 1.6);
-        addAlgorithm(new MergeSort(), 2.7);
-        addAlgorithm(new HeapSort(), 1.5);
-        addAlgorithm(new RadixLSDSort(4), 1.6);
-        addAlgorithm(new ShellSort(), 1.8);
-        addAlgorithm(new InsertionSort(), 6.4);
-        addAlgorithm(new OddEvenSort(), 0.2);
-        addAlgorithm(new CombSort(), 2.7);
-        addAlgorithm(new CocktailShakerSort(), 7.0);
-        addAlgorithm(new BubbleSort(), 11.0);
-        addAlgorithm(new SelectionSort(), 11.0);
-        addAlgorithm(new GnomeSort(), 11.0);
+        addAlgorithm(new QuickSort(), 0.8502);
+        addAlgorithm(new MergeSort(), 1.4336);
+        addAlgorithm(new HeapSort(), 0.7794);
+        addAlgorithm(new RadixLSDSort(4), 0.8192);
+        addAlgorithm(new ShellSort(), 0.9192);
+        addAlgorithm(new InsertionSort(), 3.4680);
+        addAlgorithm(new CombSort(), 1.3946);
+        addAlgorithm(new CocktailShakerSort(), 4.4266);
+        addAlgorithm(new OddEvenSort(), 6.1214);
+        addAlgorithm(new BubbleSort(), 6.3262);
+        addAlgorithm(new SelectionSort(), 6.6040);
+        addAlgorithm(new GnomeSort(), 6.7048);
 
         state = 0;
 
